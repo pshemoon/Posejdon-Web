@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function Login(){return <main><Link href="/">← POSEJDON</Link><h1>Logowanie</h1><p>Logowanie zostanie udostępnione po wdrożeniu i weryfikacji autoryzacji serwerowej.</p><Link href="/demo">Przejdź do demonstracji</Link></main>;}
