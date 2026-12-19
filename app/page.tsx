@@ -1,7 +1,7 @@
 export default function Home() {
   return (
     <>
-      <div className="top" id="gora"><header className="wrap"><a className="brand" href="#gora"><span className="mark" aria-hidden="true"></span>POSEJDON</a><nav aria-label="Menu główne"><a href="#proces">Jak to działa</a><a href="#dokumenty">Dokumentacja</a><a href="#pobierz">Pobierz HydroMont</a><a href="./login/">Zaloguj się</a><a href="./register/">Utwórz konto</a></nav></header></div>
+      <div className="top" id="gora"><header className="wrap"><a className="brand" href="#gora"><span className="mark" aria-hidden="true"></span>POSEJDON</a><nav aria-label="Menu główne"><a href="#proces">Jak to działa</a><a href="#dokumenty">Dokumentacja</a></nav></header></div>
       <main>
       <section className="hero" aria-labelledby="tytul"><div className="wrap hero-grid">
       <div><p className="eyebrow">Dla firm montażowych</p><h1 id="tytul">Wymiana urządzeń.<em>Od odczytu do obmiaru.</em></h1><p className="lead">Prowadź wymiany wodomierzy i ciepłomierzy w budynkach wielolokalowych. Zbieraj dane w aplikacji HydroMont i przygotowuj dokumentację dla administracji.</p><div className="actions"><a className="button" href="./demo/">Wypróbuj demo</a><a className="secondary" href="#proces">Jak to działa</a></div></div>
@@ -31,10 +31,6 @@ export default function Home() {
       <details className="doc"><summary>Raport ze zdjęciami</summary><p>Raport z dokumentacją fotograficzną zebraną podczas prac.</p></details>
       <details className="doc"><summary>Obmiar Excel</summary><p>Zestawienie dla lokalizacji z datami wykonania, numerami urządzeń, odczytami i podsumowaniem prac dodatkowych.</p></details>
       </div></div></section>
-      <section id="pobierz" className="section"><div className="wrap docs">
-        <h2>Pobierz HydroMont</h2>
-        <p>Publiczny link do APK pojawi się po udostępnieniu zatwierdzonej wersji.</p>
-      </div></section>
       </main>
       <div className="foot"><footer className="wrap"><a className="brand" href="#gora">POSEJDON</a><span>HydroMont · aplikacja dla monterów</span></footer></div>
     </>
