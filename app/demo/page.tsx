@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function Demo(){return <main><Link href="/">← POSEJDON</Link><p className="eyebrow">DEMO • DANE FIKCYJNE</p><h1>Panel projektu</h1><p>Projekt demonstracyjny — Osiedle Przykładowe</p><section className="grid">{[['Lokalizacje','3'],['Urządzenia','480'],['Wymienione','312'],['Postęp','65%']].map(([label,value])=><article key={label}><h2>{label}</h2><strong style={{fontSize:36}}>{value}</strong></article>)}</section><p className="notice">Podgląd demonstracyjny. Brak połączenia z produkcyjną bazą danych.</p></main>;}
