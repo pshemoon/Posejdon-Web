@@ -47,8 +47,7 @@ test("supervisor opens an apartment and downloads only files from the chosen bui
   await page.route("**/demo-data/project.json", route => route.fulfill({ json: project }));
   await page.route("**/demo-data/files/*.pdf", route => route.fulfill({ contentType: "application/pdf", body: pdf }));
 
-  await page.goto("/Posejdon-Web/");
-  await page.getByRole("link", { name: "Wypróbuj demo", exact: true }).click();
+  await page.goto("/Posejdon-Web/demo/");
   await expect(page.getByText("Dane testowe", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Lokalizacje", exact: true }).click();
   await page.getByRole("button", { name: "Miejscowość testowa, Budynek A", exact: true }).click();
@@ -85,4 +84,16 @@ test("supervisor opens an apartment and downloads only files from the chosen bui
   const content = await JSZip.loadAsync(await readFile(await archive.path()));
   expect(Object.keys(content.files).sort()).toEqual(["budynek-a.pdf", "lokal-4.pdf"]);
   expect(await content.file("budynek-a.pdf")?.async("nodebuffer")).toEqual(pdf);
+});
+
+test("demo without published data shows documentation instead of inactive controls", async ({ page }) => {
+  await page.route("**/demo-data/project.json", route => route.fulfill({ json: null }));
+  await page.goto("/Posejdon-Web/demo/#dokumenty-demo");
+  await expect(page.getByRole("status")).toContainText("Zanonimizowana realizacja");
+  await expect(page.getByRole("navigation", { name: "Menu projektu" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pobierz wybrane" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Zobacz dokumentację HydroMont" }).click();
+  await expect(page.getByRole("heading", { name: "Dane do odbioru i rozliczenia" })).toBeVisible();
+  await page.getByText("Obmiar Excel", { exact: true }).click();
+  await expect(page.getByText(/Zestawienie dla lokalizacji z datami wykonania/)).toBeVisible();
 });
