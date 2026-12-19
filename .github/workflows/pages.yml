@@ -22,10 +22,18 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/configure-pages@v5
-      - run: npm install
+      - run: npm ci
       - run: npm run build
       - name: Check exported links and assets
         run: python3 scripts/check-export.py out /Posejdon-Web
+      - name: Test document downloads
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          npx playwright test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
