@@ -52,3 +52,15 @@ button:disabled, button:disabled:hover { background: var(--line); color: var(--m
   .dashboard-grid { grid-template-columns: 1fr; }
   .demo-menu { flex-direction: row; flex-wrap: wrap; }
 }
+
+.text-button { border: 0; padding: 0; background: transparent; color: var(--aqua); font: inherit; text-align: left; cursor: pointer; }
+.text-button:hover { text-decoration: underline; }
+.text-button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 4px; }
+.text-button[aria-expanded=true] { text-decoration: underline; }
+.building { margin-top: 1.65rem; }
+.workspace-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.workspace-heading h3 { font-size: 1.12rem; }
+.building-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; }
+.apartment-detail { padding: .9rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); }
+.document-scope { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+.document-scope label { flex: 1 1 12rem; }
