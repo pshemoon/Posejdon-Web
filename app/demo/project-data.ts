@@ -1,5 +1,4 @@
 export const documentKinds = {
-  summary: "Zestawienie wymian",
   protocol: "Protokoły PDF",
   measurement: "Obmiar Excel",
   photoReport: "Raport ze zdjęciami",
@@ -14,9 +13,9 @@ export type DocumentKind = keyof typeof documentKinds;
 export type DemoApartment = {
   id: string;
   number: string;
-  completed: boolean | null;
+  completed: boolean;
   installed: number;
-  planned: number | null;
+  planned: number;
 };
 
 export type DemoLocation = {
@@ -57,8 +56,8 @@ function count(value: unknown): value is number {
 
 function apartment(value: unknown): value is DemoApartment {
   return record(value) && label(value.id) && label(value.number) &&
-    (typeof value.completed === "boolean" || value.completed === null) && count(value.installed) &&
-    (value.planned === null || (count(value.planned) && value.installed <= value.planned));
+    typeof value.completed === "boolean" && count(value.installed) &&
+    count(value.planned) && value.installed <= value.planned;
 }
 
 function location(value: unknown): value is DemoLocation {
