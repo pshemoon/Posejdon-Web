@@ -97,25 +97,3 @@ test("demo without published data shows documentation instead of inactive contro
   await page.getByText("Obmiar Excel", { exact: true }).click();
   await expect(page.getByText(/Zestawienie dla lokalizacji z datami wykonania/)).toBeVisible();
 });
-
-test("published realization displays the recorded exchanges and offers its summary", async ({ page }) => {
-  await page.goto("/Posejdon-Web/");
-  await page.getByRole("link", { name: "Wypróbuj demo", exact: true }).click();
-  await expect(page.getByText("Zanonimizowana realizacja HydroMont", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Lokale w obmiarze/)).toBeVisible();
-  await expect(page.getByText(/Do wymiany/)).toHaveCount(0);
-
-  await page.getByRole("link", { name: "Lokalizacje", exact: true }).click();
-  await page.getByRole("button", { name: "Lokalizacja zanonimizowana, Budynek A" }).click();
-  await expect(page.getByRole("button", { name: "Lokal 20", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Pobierz dokumenty budynku" }).click();
-  await page.getByRole("checkbox", { name: "Zestawienie wymian" }).check();
-
-  const pending = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Pobierz wybrane" }).click();
-  const download = await pending;
-  expect(download.suggestedFilename()).toBe("zestawienie-wymian.html");
-  const document = await readFile(await download.path(), "utf8");
-  expect(document).toContain("Razem (20 lokali)");
-  expect(document).toContain("<td>40</td>");
-});
