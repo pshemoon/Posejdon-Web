@@ -42,7 +42,9 @@ export default function ProjectWorkspace() {
   const activeDocumentLocation = locations.find(location => location.id === documentLocation);
   const allApartments = locations.flatMap(location => location.apartments);
   const installed = allApartments.reduce((total, apartment) => total + apartment.installed, 0);
-  const pending = allApartments.reduce((total, apartment) => total + apartment.planned - apartment.installed, 0);
+  const hasPlan = allApartments.length > 0 && allApartments.every(apartment => apartment.planned !== null);
+  const pending = allApartments.reduce((total, { planned, installed }) => total + (planned === null ? 0 : planned - installed), 0);
+  const showsCompletion = locations.some(location => location.apartments.some(apartment => apartment.completed !== null));
   const available = documents.filter(document =>
     (!documentLocation || document.locationId === documentLocation) &&
     (!documentApartment || document.apartmentId === documentApartment),
@@ -121,7 +123,8 @@ export default function ProjectWorkspace() {
           <div className="metrics">
             <div className="metric"><strong>{locations.length}</strong>Lokalizacje</div>
             <div className="metric"><strong>{installed}</strong>Wymienione urządzenia</div>
-            <div className="metric"><strong>{pending}</strong>Do wymiany</div>
+            {hasPlan ? <div className="metric"><strong>{pending}</strong>Do wymiany</div> :
+              <div className="metric"><strong>{allApartments.length}</strong>Lokale w obmiarze</div>}
           </div>
           <div className="actions">
             <a className="secondary" href="#lokalizacje">Przejdź do lokalizacji</a>
@@ -133,7 +136,7 @@ export default function ProjectWorkspace() {
           <h2 id="lokalizacje-tytul">Lokalizacje</h2>
           <div className="table-wrap">
             <table>
-              <thead><tr><th scope="col">Lokalizacja</th><th scope="col">Ukończone lokale</th></tr></thead>
+              <thead><tr><th scope="col">Lokalizacja</th><th scope="col">Lokale w zestawieniu</th></tr></thead>
               <tbody>
                 {locations.map(location => (
                   <tr key={location.id}>
@@ -143,7 +146,7 @@ export default function ProjectWorkspace() {
                         {location.city}, {location.address}
                       </button>
                     </th>
-                    <td>{location.apartments.filter(apartment => apartment.completed).length} / {location.apartments.length}</td>
+                    <td>{location.apartments.length}</td>
                   </tr>
                 ))}
               </tbody>
@@ -162,7 +165,7 @@ export default function ProjectWorkspace() {
               <div className="building-grid">
                 <div className="table-wrap">
                   <table>
-                    <thead><tr><th scope="col">Lokal</th><th scope="col">Status</th></tr></thead>
+                    <thead><tr><th scope="col">Lokal</th><th scope="col">Wymienione urządzenia</th>{showsCompletion && <th scope="col">Status</th>}</tr></thead>
                     <tbody>
                       {activeLocation.apartments.map(apartment => (
                         <tr key={apartment.id}>
@@ -176,7 +179,8 @@ export default function ProjectWorkspace() {
                               Lokal {apartment.number}
                             </button>
                           </th>
-                          <td>{apartment.completed ? "Ukończony" : "Do ukończenia"}</td>
+                          <td>{apartment.installed}</td>
+                          {showsCompletion && <td>{apartment.completed === null ? "Brak statusu" : apartment.completed ? "Ukończony" : "Do ukończenia"}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -192,7 +196,7 @@ export default function ProjectWorkspace() {
                         apartmentButtons.current.get(activeApartment.id)?.focus();
                       }}>Zamknij szczegóły</button>
                     </div>
-                    <p>Wymienione urządzenia: {activeApartment.installed} / {activeApartment.planned}</p>
+                    <p>Wymienione urządzenia: {activeApartment.installed}{activeApartment.planned !== null && ` / ${activeApartment.planned}`}</p>
                     {documents.some(item => item.locationId === activeLocation.id && item.apartmentId === activeApartment.id) && (
                       <a className="secondary" href="#dokumenty-demo"
                         onClick={() => setDocumentScope(activeLocation.id, activeApartment.id)}>Pobierz dokumenty lokalu</a>
