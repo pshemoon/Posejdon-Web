@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function Register(){return <main><Link href="/">← POSEJDON</Link><h1>Rejestracja</h1><p>Planowane konta: supervisor, tester, zarządca i monter. Rejestracja nie jest jeszcze aktywna.</p><Link href="/demo">Przejdź do demonstracji</Link></main>;}
