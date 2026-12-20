@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { documentKinds, fileUrl, readDemoProject } from "./project-data";
 import type { DemoProject, DocumentKind } from "./project-data";
+import DemoTeam from "./demo-team";
+import Statistics from "../panel/statistics";
 
-export default function ProjectWorkspace() {
+export default function ProjectWorkspace({ configuredProject, team }: { configuredProject?: DemoProject; team?: ReactNode } = {}) {
   const [project, setProject] = useState<DemoProject | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("pulpit");
   const [loadError, setLoadError] = useState(false);
   const [locationId, setLocationId] = useState("");
   const [apartmentId, setApartmentId] = useState("");
@@ -18,6 +21,7 @@ export default function ProjectWorkspace() {
   const apartmentButtons = useRef(new Map<string, HTMLButtonElement>());
 
   useEffect(() => {
+    if (configuredProject) return;
     const controller = new AbortController();
     async function loadProject() {
       try {
@@ -33,16 +37,29 @@ export default function ProjectWorkspace() {
     }
     void loadProject();
     return () => controller.abort();
+  }, [configuredProject]);
+
+  useEffect(() => {
+    const readTab = () => setTab(window.location.hash.slice(1) || "pulpit");
+    readTab();
+    window.addEventListener("hashchange", readTab);
+    return () => window.removeEventListener("hashchange", readTab);
   }, []);
 
-  const locations = project?.locations ?? [];
-  const documents = project?.documents ?? [];
+  const displayedProject = configuredProject ?? project;
+  const locations = displayedProject?.locations ?? [];
+  const documents = displayedProject?.documents ?? [];
+  const visibleTabs = ["pulpit", "lokalizacje", "statystyki", "monterzy"];
+  if (documents.length) visibleTabs.push("dokumenty-demo");
+  const activeTab = visibleTabs.includes(tab) ? tab : "pulpit";
   const activeLocation = locations.find(location => location.id === locationId);
   const activeApartment = activeLocation?.apartments.find(apartment => apartment.id === apartmentId);
   const activeDocumentLocation = locations.find(location => location.id === documentLocation);
   const allApartments = locations.flatMap(location => location.apartments);
   const installed = allApartments.reduce((total, apartment) => total + apartment.installed, 0);
-  const pending = allApartments.reduce((total, apartment) => total + apartment.planned - apartment.installed, 0);
+  const plansKnown = allApartments.every(apartment => apartment.planned !== null);
+  const pending = plansKnown ? allApartments.reduce((total, apartment) =>
+    total + (apartment.planned ?? apartment.installed) - apartment.installed, 0) : null;
   const available = documents.filter(document =>
     (!documentLocation || document.locationId === documentLocation) &&
     (!documentApartment || document.apartmentId === documentApartment),
@@ -98,7 +115,7 @@ export default function ProjectWorkspace() {
     }
   }
 
-  if (!project || locations.length === 0) {
+  if (!displayedProject || (!configuredProject && locations.length === 0)) {
     return (
       <div className="demo-empty">
         <p role="status">{status}</p>
@@ -112,16 +129,18 @@ export default function ProjectWorkspace() {
       <nav className="demo-menu" aria-label="Menu projektu">
         <a href="#pulpit">Pulpit</a>
         <a href="#lokalizacje">Lokalizacje</a>
+        <a href="#statystyki">Statystyki</a>
+        <a href="#monterzy">Monterzy</a>
         {documents.length > 0 && <a href="#dokumenty-demo">Dokumenty</a>}
       </nav>
-      <div className="dashboard-content">
-        <section id="pulpit" className="module" aria-labelledby="pulpit-tytul">
+      <div className="dashboard-content" data-current-tab={activeTab}>
+        <section id="pulpit" className="module" data-active={activeTab === "pulpit"} aria-labelledby="pulpit-tytul">
           <h2 id="pulpit-tytul">Postęp projektu</h2>
-          <p>{project.name}</p>
+          <p>{displayedProject.name}</p>
           <div className="metrics">
             <div className="metric"><strong>{locations.length}</strong>Lokalizacje</div>
             <div className="metric"><strong>{installed}</strong>Wymienione urządzenia</div>
-            <div className="metric"><strong>{pending}</strong>Do wymiany</div>
+            <div className="metric"><strong>{pending ?? "Brak danych"}</strong>Do wymiany</div>
           </div>
           <div className="actions">
             <a className="secondary" href="#lokalizacje">Przejdź do lokalizacji</a>
@@ -129,7 +148,7 @@ export default function ProjectWorkspace() {
           </div>
         </section>
 
-        <section id="lokalizacje" className="module" aria-labelledby="lokalizacje-tytul">
+        <section id="lokalizacje" className="module" data-active={activeTab === "lokalizacje"} aria-labelledby="lokalizacje-tytul">
           <h2 id="lokalizacje-tytul">Lokalizacje</h2>
           <div className="table-wrap">
             <table>
@@ -143,7 +162,9 @@ export default function ProjectWorkspace() {
                         {location.city}, {location.address}
                       </button>
                     </th>
-                    <td>{location.apartments.filter(apartment => apartment.completed).length} / {location.apartments.length}</td>
+                    <td>{location.apartments.some(apartment => apartment.completed === null)
+                      ? "Brak danych"
+                      : `${location.apartments.filter(apartment => apartment.completed).length} / ${location.apartments.length}`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -176,7 +197,9 @@ export default function ProjectWorkspace() {
                               Lokal {apartment.number}
                             </button>
                           </th>
-                          <td>{apartment.completed ? "Ukończony" : "Do ukończenia"}</td>
+                          <td>{apartment.completed === null
+                            ? "Brak danych"
+                            : apartment.completed ? "Ukończony" : "Do ukończenia"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -192,7 +215,9 @@ export default function ProjectWorkspace() {
                         apartmentButtons.current.get(activeApartment.id)?.focus();
                       }}>Zamknij szczegóły</button>
                     </div>
-                    <p>Wymienione urządzenia: {activeApartment.installed} / {activeApartment.planned}</p>
+                    <p>Wymienione urządzenia: {activeApartment.installed}
+                      {activeApartment.planned !== null && ` / ${activeApartment.planned}`}
+                    </p>
                     {documents.some(item => item.locationId === activeLocation.id && item.apartmentId === activeApartment.id) && (
                       <a className="secondary" href="#dokumenty-demo"
                         onClick={() => setDocumentScope(activeLocation.id, activeApartment.id)}>Pobierz dokumenty lokalu</a>
@@ -204,12 +229,22 @@ export default function ProjectWorkspace() {
           )}
         </section>
 
+        <section id="statystyki" className="module" data-active={activeTab === "statystyki"} aria-labelledby="statystyki-tytul">
+          <h2 id="statystyki-tytul">Statystyki</h2>
+          <Statistics locations={locations} />
+        </section>
+
+        <section id="monterzy" className="module" data-active={activeTab === "monterzy"} aria-labelledby="monterzy-tytul">
+          <h2 id="monterzy-tytul">Monterzy i role</h2>
+          {team ?? <DemoTeam />}
+        </section>
+
         {documents.length > 0 && (
-          <section id="dokumenty-demo" className="module" aria-labelledby="dokumenty-demo-tytul">
+          <section id="dokumenty-demo" className="module" data-active={activeTab === "dokumenty-demo"} aria-labelledby="dokumenty-demo-tytul">
             <h2 id="dokumenty-demo-tytul">Pobierz dokumenty</h2>
               <div className="document-scope">
                 <label>Lokalizacja
-                  <select value={documentLocation} disabled={packaging} onChange={event => setDocumentScope(event.target.value)}>
+                  <select aria-label="Lokalizacja" value={documentLocation} disabled={packaging} onChange={event => setDocumentScope(event.target.value)}>
                     <option value="">Wszystkie lokalizacje</option>
                     {locations.map(location => <option key={location.id} value={location.id}>{location.city}, {location.address}</option>)}
                   </select>

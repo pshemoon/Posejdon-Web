@@ -60,7 +60,7 @@ test("supervisor opens an apartment and downloads only files from the chosen bui
   await expect(apartment).toBeFocused();
   await apartment.click();
   await page.getByRole("link", { name: "Pobierz dokumenty lokalu" }).click();
-  await expect(page.getByLabel("Lokalizacja")).toHaveValue("building-a");
+  await expect(page.getByRole("combobox", { name: "Lokalizacja", exact: true })).toHaveValue("building-a");
   await expect(page.getByRole("combobox", { name: "Lokal", exact: true })).toHaveValue("4");
 
   await page.getByRole("checkbox", { name: "Protokoły PDF" }).check();
@@ -73,7 +73,7 @@ test("supervisor opens an apartment and downloads only files from the chosen bui
   await page.getByRole("link", { name: "Lokalizacje", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Lokal 4" })).toBeVisible();
   await page.getByRole("link", { name: "Pobierz dokumenty budynku" }).click();
-  await expect(page.getByLabel("Lokalizacja")).toHaveValue("building-a");
+  await expect(page.getByRole("combobox", { name: "Lokalizacja", exact: true })).toHaveValue("building-a");
   await expect(page.getByRole("combobox", { name: "Lokal", exact: true })).toHaveValue("");
   await page.getByRole("checkbox", { name: "Protokoły PDF" }).check();
   await page.getByRole("checkbox", { name: "Raport ze zdjęciami" }).check();
@@ -96,4 +96,57 @@ test("demo without published data shows documentation instead of inactive contro
   await expect(page.getByRole("heading", { name: "Dane do odbioru i rozliczenia" })).toBeVisible();
   await page.getByText("Obmiar Excel", { exact: true }).click();
   await expect(page.getByText(/Zestawienie dla lokalizacji z datami wykonania/)).toBeVisible();
+});
+
+test("the anonymized survey keeps the project dashboard and leaves unknown plans unset", async ({ page }) => {
+  await page.goto("/Posejdon-Web/demo/");
+  const overview = page.getByRole("region", { name: "Postęp projektu" });
+  await expect(overview).toContainText("40Wymienione urządzenia");
+  await expect(overview).toContainText("Brak danychDo wymiany");
+
+  await page.getByRole("link", { name: "Lokalizacje", exact: true }).click();
+  await page.getByRole("button", { name: "Lokalizacja zanonimizowana, Budynek A" }).click();
+  const building = page.getByRole("region", { name: "Lokalizacja zanonimizowana, Budynek A" });
+  await expect(building.getByRole("row")).toHaveCount(21);
+  await building.getByRole("button", { name: "Lokal 1", exact: true }).click();
+  await expect(page.getByRole("complementary", { name: "Lokal 1" })).toContainText("Wymienione urządzenia: 2");
+  await expect(building.getByRole("row", { name: "Lokal 1 Brak danych", exact: true })).toBeVisible();
+
+  await building.getByRole("link", { name: "Pobierz dokumenty budynku" }).click();
+  await page.getByRole("checkbox", { name: "Zestawienie wymian" }).check();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz wybrane" }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("zestawienie-wymian.html");
+  expect(await readFile(await download.path(), "utf8")).toContain("Zestawienie nie określa planu wymian");
+});
+
+test("home, account routes, filtered statistics and demo team are usable", async ({ page }) => {
+  await page.goto("/Posejdon-Web/");
+  await expect(page.getByRole("heading", { name: /Wymiana urządzeń/ })).toBeVisible();
+  await page.getByRole("link", { name: "Zaloguj się", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Zaloguj się" })).toBeVisible();
+  await page.getByRole("link", { name: "Utwórz konto", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Utwórz konto" })).toBeVisible();
+  await page.getByRole("link", { name: "Strona główna", exact: true }).click();
+  await page.getByRole("link", { name: "Wypróbuj demo", exact: true }).click();
+  await page.getByRole("link", { name: "Statystyki", exact: true }).click();
+  await page.getByLabel("Lokalizacja statystyk").selectOption("budynek-a");
+  await expect(page.getByRole("region", { name: "Statystyki" })).toContainText("40Wymienione urządzenia");
+  await page.getByRole("link", { name: "Monterzy", exact: true }).click();
+  await page.getByRole("button", { name: "Dodaj użytkownika" }).click();
+  await page.getByLabel("Login", { exact: true }).fill("Tester przeglądarkowy");
+  await page.getByRole("combobox", { name: "Rola", exact: true }).selectOption("4");
+  await page.getByRole("button", { name: "Zapisz", exact: true }).click();
+  await expect(page.getByRole("row", { name: /Tester przeglądarkowy/ })).toContainText("Zarządca (4)");
+  await page.getByRole("button", { name: "Edytuj Tester przeglądarkowy" }).click();
+  await page.getByRole("combobox", { name: "Rola", exact: true }).selectOption("5");
+  await page.getByRole("button", { name: "Zapisz", exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("row", { name: /Tester przeglądarkowy/ })).toContainText("Supervisor (5)");
+  await page.getByRole("button", { name: "Usuń Tester przeglądarkowy" }).click();
+  await page.getByRole("button", { name: "Potwierdź usunięcie" }).click();
+  await expect(page.getByRole("row", { name: /Tester przeglądarkowy/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Strona główna", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Wymiana urządzeń/ })).toBeVisible();
 });

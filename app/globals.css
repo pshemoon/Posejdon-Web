@@ -69,3 +69,14 @@ button:disabled, button:disabled:hover { background: var(--line); color: var(--m
 .record-list { margin: .85rem 0 0; padding-inline-start: 1.25rem; }
 .record-list li { padding-block: .4rem; }
 .record-list li::marker { color: var(--aqua); }
+
+.account-form, .team-form { display: grid; gap: .85rem; max-width: 32rem; margin-block: 1.25rem; }
+.account-form label, .team-form label, .stats-filter { display: grid; gap: .35rem; }
+.account-form input, .team-form input { width: 100%; padding: .65rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--panel); color: var(--ink); font: inherit; }
+.account-form button { justify-self: start; }
+.team-actions { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.stats-filter { max-width: 26rem; margin-block: 1rem; }
+.panel-summary { margin-block: 1.25rem; }
+
+.dashboard-content[data-current-tab] > .module { display: none; }
+.dashboard-content[data-current-tab] > .module[data-active="true"] { display: block; }

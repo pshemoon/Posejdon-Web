@@ -24,6 +24,10 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_HYDROMONT_APK_URL: ${{ vars.NEXT_PUBLIC_HYDROMONT_APK_URL }}
       - name: Check exported links and assets
         run: python3 scripts/check-export.py out /Posejdon-Web
       - name: Test document downloads
